@@ -797,12 +797,7 @@
     impact_3_desc:      '',
     cta_body:           '',
     share_text:         '',
-    milestone_1_label:  'Phase 1',
-    milestone_1_amount: '',
-    milestone_2_label:  'Phase 2',
-    milestone_2_amount: '',
-    milestone_3_label:  'Phase 3',
-    milestone_3_amount: '',
+    milestones:         '',
   };
 
   // ── CSV parser ──────────────────────────────────────────────
@@ -968,11 +963,26 @@
     var track = document.getElementById('camp-therm-track');
     var listDesktop = document.getElementById('camp-milestones-list-desktop');
     var listMobile  = document.getElementById('camp-milestones-list-mobile');
-    var milestones = [
-      { label: d.milestone_1_label || DEFAULTS.milestone_1_label, amount: d.milestone_1_amount },
-      { label: d.milestone_2_label || DEFAULTS.milestone_2_label, amount: d.milestone_2_amount },
-      { label: d.milestone_3_label || DEFAULTS.milestone_3_label, amount: d.milestone_3_amount },
-    ].filter(function(m) { return m.amount && parseFloat(m.amount) > 0; });
+    var milestones = [];
+    if (d.milestones) {
+      // Format: label||amount||label||amount||...
+      var parts = d.milestones.split('||').map(function(p) { return p.trim(); });
+      for (var i = 0; i + 1 < parts.length; i += 2) {
+        milestones.push({ label: parts[i], amount: parts[i + 1] });
+      }
+    } else {
+      // Legacy fallback: milestone_1_label / milestone_1_amount columns
+      for (var n = 1; n <= 3; n++) {
+        milestones.push({
+          label:  d['milestone_' + n + '_label'] || ('Phase ' + n),
+          amount: d['milestone_' + n + '_amount']
+        });
+      }
+    }
+    milestones = milestones.map(function(m) {
+      return { label: m.label, amount: parseFloat((m.amount || '').toString().replace(/[^0-9.]/g, '')) };
+    }).filter(function(m) { return m.label && m.amount > 0; })
+      .sort(function(a, b) { return a.amount - b.amount; });
 
     // Hide sections if no milestones
     if (!milestones.length) {
