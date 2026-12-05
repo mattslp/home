@@ -1318,6 +1318,51 @@
     overflow-y: auto;
   }
 
+  /* ── The Next Act: rainbow shimmer button ── */
+  #sl-nextact-wrap {
+    position: relative;
+    display: flex;
+    isolation: isolate;
+    margin-bottom: 4px;
+  }
+
+  #sl-nextact-wrap::before,
+  #sl-nextact-wrap::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    z-index: -1;
+    background: linear-gradient(90deg, #ff5e5e, #ff9f43, #ffd23f, #1ed760, #1ba3e2, #7b5bff, #f15bb5, #ff5e5e);
+    background-size: 200% 100%;
+    animation: sl-nextact-shimmer 4s linear infinite;
+  }
+
+  /* soft outer glow */
+  #sl-nextact-wrap::before {
+    filter: blur(10px);
+    opacity: 0.75;
+  }
+
+  #sl-nextact-btn {
+    background: #0a0a0a;
+    border-color: transparent;
+  }
+
+  #sl-nextact-btn:hover {
+    background: #141414;
+    border-color: transparent;
+  }
+
+  @keyframes sl-nextact-shimmer {
+    0%   { background-position: 0% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #sl-nextact-wrap::before,
+    #sl-nextact-wrap::after { animation: none; }
+  }
+
   #sl-auditions-wrap {
     display: flex;
     flex-direction: column;
@@ -1485,6 +1530,9 @@
     </svg>
     <div id="sl-rule"></div>
     <div id="sl-cta-group">
+      <div id="sl-nextact-wrap">
+        <a class="sl-cta" id="sl-nextact-btn" href="/thenextact">The Next Act</a>
+      </div>
       <div id="sl-auditions-wrap">
         <button class="sl-cta" id="sl-auditions-btn" onclick="toggleAuditions()">Auditions</button>
       </div>
