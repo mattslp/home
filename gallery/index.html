@@ -308,25 +308,32 @@
   }
 
   /* ── Filters ── */
+  const FILTERS = [
+    { label: 'Community', category: 'Community Theatre' },
+    { label: 'Performing Arts Academy', category: 'Productions' }
+  ];
+
   function buildFilters() {
-    const cats = [...new Set(all.map(p => p.cat))].sort((a, b) => a.localeCompare(b));
-    if (cats.length < 2) return;
     filtersEl.hidden = false;
     filtersEl.innerHTML = '';
-    ['All', ...cats].forEach(name => {
+    [{ label: 'All', category: 'All' }, ...FILTERS].forEach(filter => {
       const b = document.createElement('button');
       b.className = 'chip';
       b.type = 'button';
-      b.textContent = name;
-      b.setAttribute('aria-pressed', name === activeCat ? 'true' : 'false');
-      b.addEventListener('click', () => setCategory(name));
+      b.textContent = filter.label;
+      b.setAttribute('aria-pressed', filter.category === activeCat ? 'true' : 'false');
+      b.addEventListener('click', () => setCategory(filter.category));
       filtersEl.appendChild(b);
     });
   }
 
   function setCategory(name) {
     activeCat = name;
-    [...filtersEl.children].forEach(b => b.setAttribute('aria-pressed', b.textContent === name ? 'true' : 'false'));
+    [...filtersEl.children].forEach(b => {
+      const filter = [{ label: 'All', category: 'All' }, ...FILTERS]
+        .find(filter => filter.label === b.textContent);
+      b.setAttribute('aria-pressed', filter && filter.category === name ? 'true' : 'false');
+    });
     current = shuffle(name === 'All' ? all : all.filter(p => p.cat === name));
     countEl.textContent = current.length + (current.length === 1 ? ' photo' : ' photos');
     resetGrid();
@@ -523,7 +530,7 @@
     }
     buildFilters();
     const hash = decodeURIComponent(location.hash.slice(1));
-    const start = [...new Set(all.map(p => p.cat))].includes(hash) ? hash : 'All';
+    const start = FILTERS.some(filter => filter.category === hash) ? hash : 'All';
     lastCols = colCount();
     setCategory(start);
   }
