@@ -655,7 +655,7 @@
 
   <!-- Countdown -->
   <div id="camp-countdown-section">
-    <p class="camp-section-label">Days Until Move-In</p>
+    <p class="camp-section-label">The first performance in the new space</p>
     <div id="camp-countdown">
       <div class="camp-cd-unit">
         <span class="camp-cd-number" id="cd-days">—</span>
@@ -944,7 +944,7 @@
       if (!isNaN(countdownTarget)) {
         var opts = { year: 'numeric', month: 'long', day: 'numeric' };
         document.getElementById('camp-move-in-date').textContent =
-          'Target: ' + countdownTarget.toLocaleDateString('en-US', opts);
+          countdownTarget.toLocaleDateString('en-US', opts);
         updateCountdown();
         setInterval(updateCountdown, 1000);
       }
