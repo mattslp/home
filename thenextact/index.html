@@ -913,16 +913,18 @@
       placeholder.appendChild(img);
     }
 
-    // Impact items
+    // Impact items (section is currently commented out in the HTML; skip if absent)
     [[1],[2],[3]].forEach(function(arr) {
       var n = arr[0];
       var amt  = d['impact_' + n + '_amount'];
       var desc = d['impact_' + n + '_desc'];
-      if (amt) {
+      var amtEl  = document.getElementById('camp-impact-' + n + '-amount');
+      var descEl = document.getElementById('camp-impact-' + n + '-desc');
+      if (amt && amtEl) {
         var num = parseFloat(amt.toString().replace(/[^0-9.]/g, ''));
-        document.getElementById('camp-impact-' + n + '-amount').textContent = isNaN(num) ? amt : '$' + formatMoneyFull(num);
+        amtEl.textContent = isNaN(num) ? amt : '$' + formatMoneyFull(num);
       }
-      if (desc) document.getElementById('camp-impact-' + n + '-desc').textContent = desc;
+      if (desc && descEl) descEl.textContent = desc;
     });
 
     // CTA body
