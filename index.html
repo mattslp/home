@@ -1318,11 +1318,12 @@
     overflow-y: auto;
   }
 
-  /* ── The Next Act: rainbow shimmer button ── */
+  /* ── The Next Act: rainbow shimmer button ──
+     The rainbow is masked to a thin ring (::after) and an outer-only glow (::before),
+     so the button's own translucent background + backdrop blur stay untouched. */
   #sl-nextact-wrap {
     position: relative;
     display: flex;
-    isolation: isolate;
     margin-bottom: 4px;
   }
 
@@ -1330,26 +1331,31 @@
   #sl-nextact-wrap::after {
     content: '';
     position: absolute;
-    inset: -2px;
-    z-index: -1;
+    pointer-events: none;
     background: linear-gradient(90deg, #ff5e5e, #ff9f43, #ffd23f, #1ed760, #1ba3e2, #7b5bff, #f15bb5, #ff5e5e);
     background-size: 200% 100%;
     animation: sl-nextact-shimmer 4s linear infinite;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
 
-  /* soft outer glow */
+  /* crisp 2px rainbow ring */
+  #sl-nextact-wrap::after {
+    inset: -1px;
+    padding: 2px;
+  }
+
+  /* soft glow, visible only outside the button */
   #sl-nextact-wrap::before {
+    inset: -2px;
+    padding: 2px;
     filter: blur(10px);
     opacity: 0.75;
   }
 
-  #sl-nextact-btn {
-    background: #0a0a0a;
-    border-color: transparent;
-  }
-
+  #sl-nextact-btn,
   #sl-nextact-btn:hover {
-    background: #141414;
     border-color: transparent;
   }
 
