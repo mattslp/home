@@ -1993,7 +1993,7 @@
     animate();
 
     // Check URL hash after page loads
-    handleHash();
+    handleHash(800);
 
 
 
@@ -2622,27 +2622,29 @@
   };
 
   /* ── URL hash auto-open ── */
-  function handleHash() {
+  // delay: 800 on first page load (lets the intro play), 0 for Back/Forward
+  function handleHash(delay) {
+    if (typeof delay !== 'number') delay = 0;
     var hash = window.location.hash.toLowerCase().replace('#', '').trim();
-    if (!hash) return;
+    if (!hash) { closeAllPanels(); return; }
     if (hash === 'box-office' || hash === 'boxoffice' || hash === 'tickets') {
-      setTimeout(function() { window.toggleBoxOffice(); }, 800);
+      setTimeout(function() { window.toggleBoxOffice(); }, delay);
     } else if (hash === 'auditions' || hash === 'audition') {
-      setTimeout(function() { window.toggleAuditions(); }, 800);
+      setTimeout(function() { window.toggleAuditions(); }, delay);
     } else if (hash === 'staff' || hash === 'admin') {
-      setTimeout(function() { window.openStaff && window.openStaff(); }, 800);
+      setTimeout(function() { window.openStaff && window.openStaff(); }, delay);
     } else if (hash === 'support' || hash === 'donate') {
-      setTimeout(function() { window.toggleSupport(); }, 800);
+      setTimeout(function() { window.toggleSupport(); }, delay);
     } else if (hash === 'contact' || hash === 'contact-us') {
-      setTimeout(function() { window.toggleContact(); }, 800);
+      setTimeout(function() { window.toggleContact(); }, delay);
     } else if (hash === 'our-story' || hash === 'story' || hash === 'about') {
-      setTimeout(function() { window.toggleStory(); }, 800);
+      setTimeout(function() { window.toggleStory(); }, delay);
     } else if (hash === 'youth' || hash === 'youth-productions') {
-      setTimeout(function() { window.toggleYouth(); }, 800);
+      setTimeout(function() { window.toggleYouth(); }, delay);
     }
   }
 
-  window.addEventListener('hashchange', handleHash);
+  window.addEventListener('hashchange', function() { handleHash(0); });
   (function() {
     var isJune = new Date().getMonth() === 5;
     if (!isJune) return;
@@ -2851,6 +2853,65 @@
       }
     }
   })();
+
+  /* ── Keep the address bar in sync with the open panel ──
+     Opening a panel adds #name to the URL so it can be shared and bookmarked
+     (handleHash above opens it again when someone visits that link).
+     Closing the panel, or pressing the browser's Back button, returns to the menu. */
+  var PANEL_URLS = [
+    { hash: 'box-office', open: 'toggleBoxOffice', close: 'closeBoxOffice', overlay: 'sl-boxoffice-overlay' },
+    { hash: 'auditions',  open: 'toggleAuditions', close: 'closeAuditions', overlay: 'sl-auditions-overlay' },
+    { hash: 'support',    open: 'toggleSupport',   close: 'closeSupport',   overlay: 'sl-support-overlay' },
+    { hash: 'contact',    open: 'toggleContact',   close: 'closeContact',   overlay: 'sl-contact-overlay' },
+    { hash: 'our-story',  open: 'toggleStory',     close: 'closeStory',     overlay: 'sl-story-overlay' },
+    // Staff panel: Back closes it, but opening it doesn't put #staff in the address bar
+    { hash: 'staff',      open: null,              close: 'closeStaff',     overlay: 'sl-staff-overlay' },
+  ];
+
+  // true when this page added the #hash itself, so closing can step Back instead of
+  // leaving an extra history entry behind
+  var pushedPanelHash = false;
+
+  function clearHash() {
+    if (!window.location.hash) return;
+    if (pushedPanelHash) {
+      pushedPanelHash = false;
+      history.back();
+    } else {
+      // Arrived from a shared link like /#auditions: just tidy the URL
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }
+
+  function closeAllPanels() {
+    PANEL_URLS.forEach(function(p) {
+      var el = document.getElementById(p.overlay);
+      if (el && el.classList.contains('open') && window[p.close]) window[p.close]();
+    });
+  }
+
+  PANEL_URLS.forEach(function(p) {
+    var rawClose = window[p.close];
+    if (rawClose) {
+      window[p.close] = function() {
+        rawClose.apply(this, arguments);
+        clearHash();
+      };
+    }
+
+    var rawOpen = p.open && window[p.open];
+    if (rawOpen) {
+      window[p.open] = function() {
+        rawOpen.apply(this, arguments);
+        var want = '#' + p.hash;
+        var have = window.location.hash.toLowerCase();
+        if (have === want) return;                                      // opened from a link
+        if (have) { history.replaceState(null, '', want); return; }     // e.g. #tickets → #box-office
+        history.pushState(null, '', want);
+        pushedPanelHash = true;
+      };
+    }
+  });
 })();
 </script>
 <div id="footer-placeholder"></div>
