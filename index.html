@@ -49,6 +49,22 @@
     transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1), filter 0.5s ease, opacity 0.5s ease;
   }
 
+  /* ── Side vignette: photos fade out toward the left and right edges ──
+     To make the fade wider or narrower, change --sl-side-fade (each side). */
+  #sl-stage {
+    --sl-side-fade: 18%;
+    -webkit-mask-image: linear-gradient(to right,
+      transparent 0%, #000 var(--sl-side-fade),
+      #000 calc(100% - var(--sl-side-fade)), transparent 100%);
+            mask-image: linear-gradient(to right,
+      transparent 0%, #000 var(--sl-side-fade),
+      #000 calc(100% - var(--sl-side-fade)), transparent 100%);
+  }
+
+  @media (max-width: 600px) {
+    #sl-stage { --sl-side-fade: 12%; }
+  }
+
   #sl-hero.panel-open #sl-stage {
     transform: scale(0.97);
     filter: blur(4px);
