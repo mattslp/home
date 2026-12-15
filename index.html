@@ -61,8 +61,9 @@
       #000 calc(100% - var(--sl-side-fade)), transparent 100%);
   }
 
+  /* Phones: no side fade */
   @media (max-width: 600px) {
-    #sl-stage { --sl-side-fade: 12%; }
+    #sl-stage { -webkit-mask-image: none; mask-image: none; }
   }
 
   #sl-hero.panel-open #sl-stage {
